@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🧞‍♂️ InfraGenie - Infrastructure Code Generator</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🧞‍♂️ <span style="background: linear-gradient(135deg, #ff6b6b 0%, #feca57 50%, #48dbfb 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; font-weight: 800; text-shadow: 0 0 30px rgba(255, 107, 107, 0.3);">InfraGenie</span></h1>
+            <p>✨ Your magical infrastructure code generator • Create Terraform & Azure templates effortlessly</p>
+        </header>
+
+        <div class="main-content">
+            <!-- Configuration Panel -->
+            <div class="config-panel">
+                <h2><i class="fas fa-cog"></i> Configuration</h2>
+                
+                <!-- Template Type Selection -->
+                <div class="form-group">
+                    <label for="templateType">Template Type:</label>
+                    <select id="templateType">
+                        <option value="terraform">Terraform (.tf)</option>
+                        <option value="azure">Azure Resource Manager (.json)</option>
+                    </select>
+                </div>
+
+                <!-- Resource Type Selection -->
+                <div class="form-group">
+                    <label for="resourceType">Resource Type:</label>
+                    <select id="resourceType">
+                        <option value="resource_group">Resource Group</option>
+                        <option value="vnet">Virtual Network (VNet)</option>
+                        <option value="subnet">Subnet</option>
+                        <option value="nsg">Network Security Group (NSG)</option>
+                        <option value="storage">Storage Account & Blob Container</option>
+                        <option value="vm">Virtual Machine</option>
+                        <option value="custom">Custom Infrastructure</option>
+                    </select>
+                </div>
+
+                <!-- Environment -->
+                <div class="form-group">
+                    <label for="environment">Environment:</label>
+                    <select id="environment">
+                        <option value="dev">Dev</option>
+                        <option value="uat">UAT</option>
+                        <option value="prod">Production</option>
+                    </select>
+                </div>
+
+                <!-- Resource Name -->
+                <div class="form-group">
+                    <label for="resourceName">Resource Name:</label>
+                    <input type="text" id="resourceName" placeholder="my-resource" value="my-app">
+                </div>
+
+                <!-- Location -->
+                <div class="form-group">
+                    <label for="location">Azure Region:</label>
+                    <select id="location">
+                        <option value="East US">East US</option>
+                        <option value="West US 2">West US 2</option>
+                        <option value="Central US">Central US</option>
+                        <option value="North Europe">North Europe</option>
+                        <option value="West Europe">West Europe</option>
+                        <option value="Southeast Asia">Southeast Asia</option>
+                    </select>
+                </div>
+
+                <!-- AI Description (for custom resources) -->
+                <div class="form-group" id="aiDescriptionGroup" style="display: none;">
+                    <label for="aiDescription">Describe your infrastructure needs:</label>
+                    <textarea id="aiDescription" rows="4" placeholder="E.g., I need a web application with a database, load balancer, and auto-scaling capabilities..."></textarea>
+                    <small>Note: AI features require an API key (optional)</small>
+                </div>
+
+                <!-- AI API Configuration -->
+                <div class="form-group">
+                    <label for="aiApiKey">OpenAI API Key (Optional):</label>
+                    <input type="password" id="aiApiKey" placeholder="sk-...">
+                    <small>For enhanced AI-powered generation. Leave empty to use template-based generation.</small>
+                </div>
+
+                <!-- Advanced Options Toggle -->
+                <div class="form-group">
+                    <button type="button" id="toggleAdvanced" class="btn-secondary">
+                        <i class="fas fa-chevron-down"></i> Advanced Options
+                    </button>
+                </div>
+
+                <!-- Terraform File Generation Options -->
+                <div class="form-group" id="terraformOptions" style="display: none;">
+                    <label>📁 Additional Terraform Files:</label>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px;">
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="generateVariables" checked> 
+                            <span>variables.tf</span>
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="generateOutputs" checked> 
+                            <span>outputs.tf</span>
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="generateTfvars" checked> 
+                            <span id="tfvarsLabel">dev.tfvars</span>
+                        </label>
+                    </div>
+                    <small>Generate additional Terraform files for better organization and reusability</small>
+                </div>
+
+                <!-- Advanced Options (Hidden by default) -->
+                <div id="advancedOptions">
+                    <!-- VM-specific options -->
+                    <div id="vmOptions" class="resource-specific-options" style="display: none;">
+                        <div class="form-group">
+                            <label for="vmSize">VM Size:</label>
+                            <select id="vmSize">
+                                <option value="Standard_B1s">Standard_B1s (1 vCPU, 1GB RAM) - $13/month</option>
+                                <option value="Standard_B2s">Standard_B2s (2 vCPU, 4GB RAM) - $30/month</option>
+                                <option value="Standard_D2s_v3">Standard_D2s_v3 (2 vCPU, 8GB RAM) - $70/month</option>
+                                <option value="Standard_D4s_v3">Standard_D4s_v3 (4 vCPU, 16GB RAM) - $140/month</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Storage-specific options -->
+                    <div id="storageOptions" class="resource-specific-options" style="display: none;">
+                        <div class="form-group">
+                            <label for="storageAccountType">Storage Account Type:</label>
+                            <select id="storageAccountType">
+                                <option value="Standard_LRS">Standard LRS (Locally Redundant)</option>
+                                <option value="Standard_GRS">Standard GRS (Geo Redundant)</option>
+                                <option value="Premium_LRS">Premium LRS (High Performance)</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="accessTier">Access Tier:</label>
+                            <select id="accessTier">
+                                <option value="Hot">Hot (Frequent access)</option>
+                                <option value="Cool">Cool (Infrequent access)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- VNet-specific options -->
+                    <div id="vnetOptions" class="resource-specific-options" style="display: none;">
+                        <div class="form-group">
+                            <label for="addressSpace">Address Space:</label>
+                            <select id="addressSpace">
+                                <option value="10.0.0.0/16">10.0.0.0/16 (65,536 IPs)</option>
+                                <option value="10.0.0.0/24">10.0.0.0/24 (256 IPs)</option>
+                                <option value="192.168.0.0/16">192.168.0.0/16 (65,536 IPs)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- NSG-specific options -->
+                    <div id="nsgOptions" class="resource-specific-options" style="display: none;">
+                        <div class="form-group">
+                            <label for="allowedPorts">Allowed Inbound Ports:</label>
+                            <select id="allowedPorts" multiple>
+                                <option value="22">SSH (22)</option>
+                                <option value="80" selected>HTTP (80)</option>
+                                <option value="443" selected>HTTPS (443)</option>
+                                <option value="3389">RDP (3389)</option>
+                                <option value="8080">Custom (8080)</option>
+                            </select>
+                            <small>Hold Ctrl/Cmd to select multiple ports</small>
+                        </div>
+                    </div>
+
+                    <!-- Common options for most resources -->
+                    <div id="commonOptions">
+                        <div class="form-group" id="backupOption" style="display: none;">
+                            <label>
+                                <input type="checkbox" id="enableBackup"> Enable Backup
+                            </label>
+                            <small id="backupDescription">Adds backup vault and policies</small>
+                        </div>
+
+                        <div class="form-group" id="monitoringOption" style="display: none;">
+                            <label>
+                                <input type="checkbox" id="enableMonitoring"> Enable Monitoring
+                            </label>
+                            <small id="monitoringDescription">Adds Log Analytics and diagnostics</small>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="tags">Tags (JSON format):</label>
+                            <textarea id="tags" rows="2" placeholder='{"Environment": "dev", "Project": "myapp"}'></textarea>
+                        </div>
+                    </div>
+
+                    <!-- Resource-specific info boxes -->
+                    <div id="resourceInfo" class="form-group">
+                        <div id="resourceInfoContent" style="background: #e3f2fd; border: 1px solid #1976d2; border-radius: 6px; padding: 12px; margin-top: 10px; display: none;">
+                            <h4 style="margin: 0 0 8px 0; color: #1976d2; font-size: 14px;" id="infoTitle">📋 Resource Information:</h4>
+                            <ul style="margin: 0; padding-left: 20px; font-size: 12px; color: #424242;" id="infoList">
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Generate Button -->
+                <div class="form-group">
+                    <button id="generateBtn" class="btn-primary">
+                        🧞‍♂️ Generate Infrastructure Code
+                    </button>
+
+                </div>
+            </div>
+
+            <!-- Output Panel -->
+            <div class="output-panel">
+                <div class="output-header">
+                    <h2><i class="fas fa-code"></i> Generated Code</h2>
+                    <div class="output-actions">
+                        <button id="copyBtn" class="btn-secondary" disabled>
+                            <i class="fas fa-copy"></i> Copy All
+                        </button>
+                        <button id="downloadBtn" class="btn-secondary" disabled>
+                            <i class="fas fa-download"></i> Download All
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- File Tabs -->
+                <div id="fileTabs" class="file-tabs" style="display: none;">
+                    <button class="file-tab active" data-file="main">📄 main.tf</button>
+                    <button class="file-tab" data-file="variables">📋 variables.tf</button>
+                    <button class="file-tab" data-file="outputs">📤 outputs.tf</button>
+                </div>
+                
+                <div class="code-container">
+                    <!-- Individual file download buttons -->
+                    <div id="fileActions" class="file-actions" style="display: none;">
+                        <button id="copyFileBtn" class="btn-small">
+                            <i class="fas fa-copy"></i> Copy File
+                        </button>
+                        <button id="downloadFileBtn" class="btn-small">
+                            <i class="fas fa-download"></i> Download File
+                        </button>
+                    </div>
+                    
+                    <pre id="codeOutput" class="code-output">
+<!-- Generated code will appear here -->
+Click "🧞‍♂️ Generate Infrastructure Code" to create your template
+                    </pre>
+                </div>
+
+                <!-- Status Messages -->
+                <div id="statusMessages" class="status-messages"></div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer>
+            <p>&copy; 2025 🧞‍♂️ <strong>InfraGenie</strong> | Making infrastructure magic happen ✨</p>
+        </footer>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay" class="loading-overlay" style="display: none;">
+        <div class="loading-content">
+            <i class="fas fa-spinner fa-spin"></i>
+            <p>Generating infrastructure code...</p>
+        </div>
+    </div>
+
+    <script src="templates.js"></script>
+    <script src="app.js"></script>
+</body>
+</html> 
